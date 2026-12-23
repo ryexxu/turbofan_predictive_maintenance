@@ -1,7 +1,7 @@
 # turbofan_predictive_maintenance
 
 
-# Purpose of this Project:
+## Purpose of this Project:
 To predict from sensor readings how many useful cycles a turbofan jet engine has left before it fails, known as its Remaining Useful Life (RUL), so maintenance can be optimally planned before failure.
 This project teaches a computer to estimate how many more flights a jet engine can make before it fails, using only its sensor readings. That number is called its remaining useful life (RUL).
 Every machine that wears out raises the same question: when should we service it? There are three ways to answer it.
@@ -11,19 +11,19 @@ Every machine that wears out raises the same question: when should we service it
 The project aims to be a small, realistic version of predictive maintenance. Engine makers, airlines, power stations and factories do this for real.
 This project is based off data from NASA's Commercial Modular Aero-Propulsion System Simulation (aka. C-MAPSS) turbofan degradation dataset. 
 
-# Data: 
+## Data: 
 NASA C-MAPSS turbofan degradation dataset, subset FD001
 (100 training engines, 100 test engines, 21 sensors).
 Download from Kaggle and put train_FD001.txt, test_FD001.txt
 and RUL_FD001.txt in a data/ folder. Data files aren't included here.
 
-# Method so far:
+## Method so far:
 Labelled each cycle of the engines with remaining useful life (RUL), capped at 125 cycles.
 Split train/validation by engine, not by row, to avoid leakage
 Compared three models: predict the mean, linear regression, gradient boosting
 Scored with RMSE and NASA's scoring function (penalises late predictions more - late predictions are where the model belatedly predicts the engine will fail AFTER it has already failed from the actual data)
 
-# Results (FD001 Test Set):
+## Results (FD001 Test Set):
 
 
 ### Current best (FD001 test set)
