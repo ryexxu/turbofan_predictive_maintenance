@@ -23,24 +23,25 @@ Split train/validation by engine, not by row, to avoid leakage
 Compared three models: predict the mean, linear regression, gradient boosting
 Scored with RMSE and NASA's scoring function (penalises late predictions more - late predictions are where the model belatedly predicts the engine will fail AFTER it has already failed from the actual data)
 
+Note: Run in Google Colab with scikit-learn 1.6.1, numpy 2.4.6, pandas 2.2.3.
+
 ## Results (FD001 Test Set):
-
-
-### Current best (FD001 test set)
-Settings: WINDOW=10, RUL_CAP=125
-
-| Model | RMSE | NASA score |
-|---|---|---|
-| Predict mean | 41.9 | 32492 |
-| Linear regression | 21.5 | 1375 |
-| Gradient boosting | 20.1 | 1282 |
-
-Gradient boosting validation RMSE (held-out engines): 16.5
 
 ### Experiment log
 Settings are chosen by validation RMSE; test scores are reported but not used to pick.
 
+**Stage 1: window size**
+
 | # | Change | Val RMSE | Test RMSE (GB) | NASA score (GB) | Notes |
 |---|---|---|---|---|---|
 | 1 | Baseline: WINDOW=10, RUL_CAP=125 | 16.5 | 20.1 | 1282 | First run |
+| 2 | WINDOW=20, RUL_CAP=125 | 16.6 | 17.3 | 769 | Validation RMSE slightly higher than Baseline (#1) BUT Test RMSE is lower than Baseline (#1) |
+| 3 | WINDOW=30, RUL_CAP=125 | 15.4 | 15.2 | 325 | Validation RMSE is lower AND Test RMSE is lower than #1 & #2  |
 
+Best window is picked using the lowest validation RMSE, that being WINDOW=30 with Val RMSE = 15.4. Keep Window = 30 for next step (changing RUL_CAP from 125 to 130, then picking the RUL_CAP value which has the lowest Val RMSE
+
+**Stage 2: RUL cap**
+
+| # | Change | Val RMSE | Test RMSE (GB) | NASA score (GB) | Notes |
+|---|---|---|---|---|---|
+| 4 | WINDOW=30, RUL_CAP=130 | 16.4 | 16.6 | 423 | Validation RMSE is higher AND Test RMSE is higher than #3 so keep RUL_CAP=125 |
