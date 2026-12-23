@@ -26,3 +26,21 @@ Scored with RMSE and NASA's scoring function (penalises late predictions more - 
 # Results (FD001 Test Set):
 
 
+### Current best (FD001 test set)
+Settings: WINDOW=10, RUL_CAP=125
+
+| Model | RMSE | NASA score |
+|---|---|---|
+| Predict mean | 41.9 | 32492 |
+| Linear regression | 21.5 | 1375 |
+| Gradient boosting | 20.1 | 1282 |
+
+Gradient boosting validation RMSE (held-out engines): 16.5
+
+### Experiment log
+Settings are chosen by validation RMSE; test scores are reported but not used to pick.
+
+| # | Change | Val RMSE | Test RMSE (GB) | NASA score (GB) | Notes |
+|---|---|---|---|---|---|
+| 1 | Baseline: WINDOW=10, RUL_CAP=125 | 16.5 | 20.1 | 1282 | First run |
+
