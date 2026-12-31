@@ -3,13 +3,12 @@
 
 ## Purpose of this Project:
 To predict from sensor readings how many useful cycles a turbofan jet engine has left before it fails, known as its Remaining Useful Life (RUL), so maintenance can be optimally planned before failure.
-This project teaches a computer to estimate how many more flights a jet engine can make before it fails, using only its sensor readings. That number is called its remaining useful life (RUL).
 Every machine that wears out raises the same question: when should we service it? There are three ways to answer it.
 - Reactive: fix it when it breaks. Cheap until an engine fails in flight or a factory line stops for days etc. all of which have disastrous consequences. Not ideal.
 - Preventive: service on a fixed schedule, like a car every 10,000 miles. Safe, but wasteful, adding extra costs, because you replace parts that still had life left.
 - Predictive: watch the machine’s data and service it when the data says it's wearing out. This gets the best of both, as long as the predictions are good.
 The project aims to be a small, realistic version of predictive maintenance. Engine makers, airlines, power stations and factories do this for real.
-This project is based off data from NASA's Commercial Modular Aero-Propulsion System Simulation (aka. C-MAPSS) turbofan degradation dataset. 
+This project is based on data from NASA's Commercial Modular Aero-Propulsion System Simulation (aka. C-MAPSS) turbofan degradation dataset. 
 
 ## Data: 
 NASA C-MAPSS turbofan degradation dataset, subset FD001
@@ -19,13 +18,26 @@ and RUL_FD001.txt in a data/ folder. Data files aren't included here.
 
 ## Method so far:
 Labelled each cycle of the engines with remaining useful life (RUL), capped at 125 cycles.
+Smoothed the noisy sensor readings with a rolling mean and standard deviation over the last WINDOW cycles of each engine (past and current cycles only, no look-ahead)
 Split train/validation by engine, not by row, to avoid leakage
 Compared three models: predict the mean, linear regression, gradient boosting
-Scored with RMSE and NASA's scoring function (penalises late predictions more - late predictions are where the model belatedly predicts the engine will fail AFTER it has already failed from the actual data)
+Scored with RMSE and NASA's scoring function (penalises late predictions more - late predictions are where the model says the engine has more life left than it really does, so it could fail before the planned maintenance)
+Validated on late-life rows only (150 or fewer true cycles left) to match the test set, and reported RMSE in bands of remaining life (Stage 3)
 
 Note: Run in Google Colab with scikit-learn 1.6.1, numpy 2.4.6, pandas 2.2.3.
 
 ## Results (FD001 Test Set):
+
+### Current best
+Settings: WINDOW=30, RUL_CAP=125
+
+| Model | RMSE | NASA score |
+|---|---|---|
+| Predict mean | 41.9 | 32492 |
+| Linear regression | 18.6 | 612 |
+| Gradient boosting | 15.2 | 325 |
+
+Gradient boosting validation RMSE on late-life rows (raw RUL ≤ 150, held-out engines): 16.0
 
 ### Experiment log
 Settings are chosen by validation RMSE; test scores are reported but not used to pick.
@@ -38,7 +50,7 @@ Settings are chosen by validation RMSE; test scores are reported but not used to
 | 2 | WINDOW=20, RUL_CAP=125 | 16.6 | 17.3 | 769 | Validation RMSE slightly higher than Baseline (#1) BUT Test RMSE is lower than Baseline (#1) |
 | 3 | WINDOW=30, RUL_CAP=125 | 15.4 | 15.2 | 325 | Validation RMSE is lower AND Test RMSE is lower than #1 & #2  |
 
-Best window is picked using the lowest validation RMSE, that being WINDOW=30 with Val RMSE = 15.4. Keep Window = 30 for next step (changing RUL_CAP from 125 to 130, then picking the RUL_CAP value which has the lowest Val RMSE
+Best window is picked using the lowest validation RMSE, that being WINDOW=30 with Val RMSE = 15.4. Keep Window = 30 for next step (changing RUL_CAP from 125 to 130, then picking the RUL_CAP value which has the lowest Val RMSE)
 
 **Stage 2: RUL cap**
 
@@ -57,4 +69,8 @@ The original validation scored every cycle of the held-out engines, and about 29
 | 6 | 20 | 17.5 | 19561 | 12.4 | 18.7 | 20.4 | 17.3 | 769 |
 | 7 | 30 | 16.0 | 14846 | 9.6 | 17.4 | 19.3 | 15.2 | 325 |
 
-WINDOW=30 gives the lowest validation RMSE (16.0), confirming the choice of WINDOW=30 made in Stage 1. The bands show where the gain comes from: near failure (0–49 cycles left) error falls from 13.0 to 9.6 as the window grows, because wear trends in the data are strong there and smoothing removes sensor noise. Earlier in life (100–150) the window size barely matters, since there is little wear signal for smoothing to reveal but near failure, a greater window size means the model can 'see' more of the data, hence can see the trend better and can smooth out the noise better as there's more data so wobbles in the trend due to noise affect the trend less. WINDOW=10 and 20 tie on overall validation RMSE (17.5) but differ by band with WINDOW=20 having a better, lower Test RMSE than WINDOW=10, which explains why WINDOW=20 scored better on the test set, whose engines are mostly close to failure.
+WINDOW=30 gives the lowest validation RMSE (16.0), confirming the choice of WINDOW=30 made in Stage 1. The bands show where the gain comes from: near failure (0–49 cycles left) error falls from 13.0 to 9.6 as the window grows, because wear trends in the data are strong there and smoothing removes sensor noise. Earlier in life (100–150) the window size barely matters, since there is little wear signal for smoothing to reveal but near failure, a greater window size means the model can 'see' more of the data, hence can see the trend better and can smooth out the noise better as there's more data so wobbles in the trend due to noise affect the trend less. WINDOW=10 and 20 tie on overall validation RMSE (17.5) but differ by band: WINDOW=20 is more accurate near failure (0–49 and 50–99 cycles left) and less accurate at 100–150, which explains why WINDOW=20 scored better on the test set, whose engines are mostly close to failure.
+
+## Next steps
+- Stage 4: alert threshold, flagging an engine when its predicted RUL drops below k cycles, and measuring failures caught vs false alarms
+- Stage 5: prediction intervals, giving a range for RUL instead of a single number
