@@ -32,7 +32,7 @@ Settings are chosen by validation RMSE; test scores are reported but not used to
 
 **Stage 1: window size**
 
-| # | Change | Val RMSE | Test RMSE (GB) | NASA score (GB) | Notes |
+| # | Change | Val RMSE (all rows) | Test RMSE (GB) | NASA score (GB) | Notes |
 |---|---|---|---|---|---|
 | 1 | Baseline: WINDOW=10, RUL_CAP=125 | 16.5 | 20.1 | 1282 | First run |
 | 2 | WINDOW=20, RUL_CAP=125 | 16.6 | 17.3 | 769 | Validation RMSE slightly higher than Baseline (#1) BUT Test RMSE is lower than Baseline (#1) |
@@ -42,6 +42,19 @@ Best window is picked using the lowest validation RMSE, that being WINDOW=30 wit
 
 **Stage 2: RUL cap**
 
-| # | Change | Val RMSE | Test RMSE (GB) | NASA score (GB) | Notes |
+| # | Change | Val RMSE (all rows) | Test RMSE (GB) | NASA score (GB) | Notes |
 |---|---|---|---|---|---|
 | 4 | WINDOW=30, RUL_CAP=130 | 16.4 | 16.6 | 423 | Validation RMSE is higher AND Test RMSE is higher than #3 so keep RUL_CAP=125 |
+
+
+**Stage 3: fixed validation (late-life rows only)**
+
+The original validation scored every cycle of the held-out engines, and about 29% of those rows were early life (more than 150 cycles left), which are easy to predict and padded the score, making the model look better than it actually was. Stage 3 scores only rows with 150 or fewer true cycles left (raw, uncapped RUL), to match the test set, whose true RUL ranges from 7 to 145 cycles. RMSE is also reported in bands of remaining life. The validation NASA score sums over 3019 rows, so it is not comparable with the test NASA score (100 engines).
+
+| # | WINDOW | Val RMSE (raw RUL ≤ 150) | Val NASA (≤ 150) | RMSE 0–49 | RMSE 50–99 | RMSE 100–150 | Test RMSE (GB) | Test NASA (GB) |
+|---|---|---|---|---|---|---|---|---|
+| 5 | 10 | 17.5 | 20484 | 13.0 | 19.7 | 19.0 | 20.1 | 1282 |
+| 6 | 20 | 17.5 | 19561 | 12.4 | 18.7 | 20.4 | 17.3 | 769 |
+| 7 | 30 | 16.0 | 14846 | 9.6 | 17.4 | 19.3 | 15.2 | 325 |
+
+WINDOW=30 gives the lowest validation RMSE (16.0), confirming the choice of WINDOW=30 made in Stage 1. The bands show where the gain comes from: near failure (0–49 cycles left) error falls from 13.0 to 9.6 as the window grows, because wear trends in the data are strong there and smoothing removes sensor noise. Earlier in life (100–150) the window size barely matters, since there is little wear signal for smoothing to reveal but near failure, a greater window size means the model can 'see' more of the data, hence can see the trend better and can smooth out the noise better as there's more data so wobbles in the trend due to noise affect the trend less. WINDOW=10 and 20 tie on overall validation RMSE (17.5) but differ by band with WINDOW=20 having a better, lower Test RMSE than WINDOW=10, which explains why WINDOW=20 scored better on the test set, whose engines are mostly close to failure.
