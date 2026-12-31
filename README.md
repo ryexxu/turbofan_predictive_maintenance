@@ -44,7 +44,7 @@ Best window is picked using the lowest validation RMSE, that being WINDOW=30 wit
 
 | # | Change | Val RMSE (all rows) | Test RMSE (GB) | NASA score (GB) | Notes |
 |---|---|---|---|---|---|
-| 4 | WINDOW=30, RUL_CAP=130 | 16.4 | 16.6 | 423 | Validation RMSE is higher AND Test RMSE is higher than #3 so keep RUL_CAP=125 |
+| 4 | WINDOW=30, RUL_CAP=130 | 16.4 | 16.6 | 423 | Not a fair comparison with run 3 (experiment row 3): raising the cap to 130 also raises the true answers the model is scored against, which makes RMSE higher on its own. Kept RUL_CAP=125, the value most published work on this dataset uses. |
 
 
 **Stage 3: fixed validation (late-life rows only)**
